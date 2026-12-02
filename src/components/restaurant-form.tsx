@@ -35,7 +35,7 @@ export function RestaurantForm({ host, submitAction = createRestaurant, submitLa
       <div className="mt-2 flex items-center rounded-xl border border-line-strong bg-surface font-normal transition-colors hover:border-ink-subtle focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/15">
         <span className="max-w-[45%] shrink-0 truncate border-r border-line py-3 pl-4 pr-2 text-sm text-ink-subtle">{host}/</span>
         <input className="min-w-0 flex-1 bg-transparent px-3 py-3 text-base text-ink outline-none focus-visible:outline-none" name="slug" value={slug} onChange={event => setCustomSlug(event.target.value.toLowerCase())}
-          placeholder="momo-house-thamel" autoCapitalize="none" autoCorrect="off" spellCheck={false} minLength={3} maxLength={40} pattern="[a-z0-9][a-z0-9-]{1,38}[a-z0-9]" required
+          placeholder="momo-house-thamel" autoCapitalize="none" autoCorrect="off" spellCheck={false} minLength={3} maxLength={40} pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" required
           aria-describedby="slug-help" aria-invalid={status === "taken" || undefined} />
       </div>
       <span id="slug-help" role="status" aria-live="polite" className={`mt-2 block text-xs font-normal leading-5 ${tone}`}>{message}</span>
