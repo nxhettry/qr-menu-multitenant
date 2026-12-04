@@ -5,6 +5,7 @@ import { accessibleAccent, accessibleAccentDark, openingHoursEntries, phoneHref,
 import { MenuBrowser } from "./menu/menu-browser";
 import { MenuPhoto } from "./menu/photo";
 import { MenuIcon } from "./menu/icon";
+import { ContactBar } from "./menu/contact-bar";
 import { PoweredBy } from "./ui/brand";
 import { darkClass } from "./ui/form";
 import { StatusScreen } from "./ui/status-screen";
@@ -15,10 +16,11 @@ export function PublicMenu({ menu, isDemo = false }: { menu: PublishedMenu; isDe
   const phone = phoneHref(menu.phone);
   const map = safeMapUrl(menu.mapUrl);
   const hours = openingHoursEntries(menu.openingHours);
+  const hasContact = !!(phone || map || hours.length);
   const updated = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kathmandu" }).format(new Date(menu.updatedAt));
   const style = { "--accent-light": accessibleAccent(menu.themeColor), "--accent-dark": accessibleAccentDark(menu.themeColor) } as CSSProperties;
   const initials = menu.name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join("");
-  return <main style={style} className="menu-theme mx-auto w-full max-w-[960px] px-4 pb-8 sm:px-7">
+  return <main style={style} className={`menu-theme mx-auto w-full max-w-[960px] px-4 sm:px-7 ${hasContact ? "pb-28" : "pb-8"}`}>
     {isDemo && <p className="mx-auto mt-4 w-fit rounded-full border border-line bg-surface px-3 py-1 text-center text-[10px] font-semibold tracking-widest text-ink-muted">EXAMPLE MENU · ILLUSTRATIVE PRICES</p>}
     <header className="flex items-center gap-4 pb-5 pt-6 sm:gap-5 sm:pb-7 sm:pt-9">
       <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-accent text-lg font-semibold text-on-accent shadow-card ring-1 ring-line sm:h-[72px] sm:w-[72px] sm:text-2xl">
@@ -55,6 +57,7 @@ export function PublicMenu({ menu, isDemo = false }: { menu: PublishedMenu; isDe
       <Link href="/" className="font-medium transition-colors hover:text-ink">Free menu by QR Menu</Link><span aria-hidden="true">·</span><PoweredBy /><span aria-hidden="true">·</span>
       <Link href={`/${menu.slug}/report`} className="transition-colors hover:text-ink">Report this menu</Link>
     </div>
+    {hasContact && <ContactBar name={menu.name} phone={phone} map={map} hours={hours} />}
   </main>;
 }
 

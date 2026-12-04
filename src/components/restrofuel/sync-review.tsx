@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import type { SyncMode } from "@/lib/restrofuel/plan";
 import { changeCount, type SyncReview as Review } from "@/lib/restrofuel/status";
 import { formatDateTime } from "@/lib/admin/format";
@@ -7,7 +7,7 @@ import { useRestroFuelReview } from "@/hooks/use-restrofuel-sync";
 import { checkboxClass, dangerClass, noticeClass, primaryClass, secondaryClass } from "@/components/ui/form";
 import { Dialog, DialogFooter } from "@/components/ui/dialog";
 import { ResultToast } from "@/components/editor/result-toast";
-import { SyncSummary } from "./sync-summary";
+import { ReviewMenu } from "./review-menu";
 
 type Pending = NonNullable<Review["pending"]>;
 
@@ -30,7 +30,6 @@ export function SyncReview({ restaurantId, pending, firstApply, unlinkedCount, p
   const [mode, setMode] = useState<SyncMode>("merge");
   const [publish, setPublish] = useState(true);
   const [confirmReplace, setConfirmReplace] = useState(false);
-  const categories = useMemo(() => new Map(pending.snapshot.categories.map(category => [category.ref, category.name])), [pending.snapshot.categories]);
   const count = changeCount(pending.summary);
   const askMode = firstApply && unlinkedCount > 0;
   const apply = useCallback(() => {
@@ -44,7 +43,7 @@ export function SyncReview({ restaurantId, pending, firstApply, unlinkedCount, p
     <p className="text-sm leading-6 text-ink-muted">
       {count} change{count === 1 ? "" : "s"} from RestroFuel, pulled {formatDateTime(pending.createdAt)}. Edits you made here are kept unless RestroFuel changed the same thing.
     </p>
-    <SyncSummary summary={pending.summary} categories={categories} />
+    <ReviewMenu pending={pending} />
     {!canManage && <p role="status" className={noticeClass("warning")}>Ask an owner or manager to apply this update.</p>}
     {canManage && <div className="space-y-4">
       {askMode && <ModeChoice mode={mode} onChange={setMode} unlinkedCount={unlinkedCount} />}

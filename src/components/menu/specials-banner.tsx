@@ -9,8 +9,9 @@ import { fieldVisible } from "@/lib/menu/visibility";
 
 const roundButton = "flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-md transition-colors hover:bg-white/25";
 
-export function SpecialsBanner({ specials, coverPublicId, coverVersion, vat }: {
-  specials: { item: MenuItem; categoryName: string }[]; coverPublicId: string | null; coverVersion: number | null; vat: VatRule;
+export function SpecialsBanner({ specials, coverPublicId, coverVersion, vat, onExplore }: {
+  specials: { item: MenuItem; categoryId: string; categoryName: string }[]; coverPublicId: string | null; coverVersion: number | null; vat: VatRule;
+  onExplore: (categoryId: string, itemId: string) => void;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const index = Math.max(0, specials.findIndex(({ item }) => item.id === activeId));
@@ -29,7 +30,7 @@ export function SpecialsBanner({ specials, coverPublicId, coverVersion, vat }: {
       {item?.description && <p className="mt-2 line-clamp-2 max-w-[85%] text-[13px] leading-5 text-white/80 sm:max-w-[50%] sm:text-sm">{item.description}</p>}
       <div className="mt-4 flex w-full flex-wrap items-center gap-x-5 gap-y-3">
         {price !== null && <p className="text-xl font-semibold tabular-nums sm:text-2xl">{item?.priceMinor === null ? <span className="mr-1 text-sm font-medium text-white/75">From</span> : null}{formatPrice(guestPrice(price, vat))}</p>}
-        <a href={item ? `#dish-${item.id}` : "#menu-items"} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-stone-900 transition-transform hover:scale-[1.02]">{item ? "Explore this dish" : "Explore the menu"}<MenuIcon name="arrow" className="h-3.5 w-3.5" /></a>
+        <a href={item ? `#dish-${item.id}` : "#menu-items"} onClick={item ? event => { event.preventDefault(); onExplore(special.categoryId, item.id); } : undefined} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-stone-900 transition-transform hover:scale-[1.02]">{item ? "Explore this dish" : "Explore the menu"}<MenuIcon name="arrow" className="h-3.5 w-3.5" /></a>
       </div>
     </div>
     {specials.length > 1 && <div className="relative z-10 flex items-center justify-between gap-3 px-5 pb-5 sm:px-9 sm:pb-7">

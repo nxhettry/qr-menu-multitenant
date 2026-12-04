@@ -218,7 +218,7 @@ export async function checkEditorBrowser({ base, cookie, restaurantId, draftId }
     await publicPage.getByRole("heading", { name: "Test thali", exact: true }).waitFor({ state: "hidden" });
     await publicPage.getByRole("button", { name: "All dishes", exact: true }).click();
     assert(await publicPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "public menu must fit a phone viewport");
-    const columns = await publicPage.locator("#menu-items section > div.grid").first().evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+    const columns = await publicPage.locator("#menu-items section div.grid").first().evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length);
     assert.equal(columns, 2);
     await mkdir("artifacts", { recursive: true });
     await publicPage.screenshot({ path: "artifacts/public-menu-mobile.png", fullPage: true });

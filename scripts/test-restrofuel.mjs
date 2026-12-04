@@ -238,3 +238,26 @@ test("RestroFuel menu sync in the database", async t => {
     assert.equal(await scalar("select count(*)::int from public.audit_events where action like 'restrofuel.%'"), 6, "connect, four applies, disconnect");
   });
 });
+
+test("review groups lay the fetched menu out by category and mark what the update does to each item", async () => {
+  const { groupReview } = await import("../src/lib/restrofuel/review-groups.ts");
+  const item = (ref, categoryRef, name, price) => ({ ref, categoryRef, name, description: null, price, isVeg: false, isAvailable: true, addons: [] });
+  const snapshot = {
+    v: 1, edition: "test", pricesIncludeVat: false, restaurant: null,
+    categories: [{ ref: "2", name: "Drinks", description: null, sortOrder: 2 }, { ref: "1", name: "Mains", description: null, sortOrder: 1 }, { ref: "3", name: "Empty", description: null, sortOrder: 3 }],
+    items: [item("10", "1", "Momo", 200), item("11", "1", "Thukpa", 250.5), item("12", "2", "Tea", 50), item("13", "2", "Juice", 90)],
+  };
+  const summary = {
+    added: [{ ref: "10", name: "Momo", price_minor: 20000, category: "Mains" }],
+    changed: [{ ref: "11", name: "Thukpa", fields: [{ field: "price_minor", from: 20000, to: 25050 }] }],
+    removed: [{ ref: "99", name: "Old soup" }], restored: [{ ref: "13", name: "Juice" }],
+    renamedCategories: [{ from: "Beverages", to: "Drinks" }],
+  };
+  const { categories, removed } = groupReview(snapshot, summary);
+  assert.deepEqual(categories.map(category => category.name), ["Mains", "Drinks"]);
+  assert.deepEqual(categories[0].rows.map(row => [row.name, row.status, row.priceMinor]), [["Momo", "new", 20000], ["Thukpa", "changed", 25050]]);
+  assert.deepEqual(categories[1].rows.map(row => row.status), ["unchanged", "restored"]);
+  assert.deepEqual(categories.map(category => category.changedCount), [2, 1]);
+  assert.equal(categories[1].renamedFrom, "Beverages");
+  assert.deepEqual(removed, summary.removed);
+});

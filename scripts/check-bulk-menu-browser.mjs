@@ -80,6 +80,7 @@ export async function checkBulkMenuBrowser({ browser, page, base, save, errors }
     await page.getByRole("checkbox", { name: "Preparation time", exact: true }).uncheck();
     await save(page.getByRole("button", { name: "Save display options", exact: true }));
     await publicPage.reload();
+    await publicPage.getByRole("navigation", { name: "Menu categories", exact: true }).getByRole("button", { name: "Momo", exact: true }).click();
     const restored = publicPage.locator("article").filter({ has: publicPage.getByRole("heading", { name: "Steamed momo", exact: true }) });
     await restored.waitFor();
     assert.equal(await restored.getByRole("list", { name: "Item tags", exact: true }).count(), 0);
